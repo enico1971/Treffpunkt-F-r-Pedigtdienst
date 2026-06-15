@@ -1,0 +1,17 @@
+{
+  "name": "Treffpunkt für Predigtdienst",
+  "short_name": "Treffpunkt",
+  "description": "Treffpunkte für den Predigtdienst planen und als Programm teilen.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f2ea",
+  "theme_color": "#2f6d52",
+  "lang": "de",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

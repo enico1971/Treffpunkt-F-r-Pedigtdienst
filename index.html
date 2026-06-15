@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treffpunkt für Predigtdienst</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Treffpunkt für Predigtdienst">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2f6d52">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  :root{
+    --paper:#f4f2ea; --card:#ffffff; --ink:#1d2b26; --muted:#6c776f;
+    --green:#2f6d52; --green-dark:#245741; --line:#e4e3d7;
+    --danger:#b3463a; --soft:#eef3ef;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--paper); color:var(--ink); line-height:1.45;
+    padding:1rem; -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+
+  header{text-align:center;padding:1.25rem 0 1.5rem}
+  header h1{font-size:1.45rem;letter-spacing:.2px;color:var(--green-dark)}
+  header p{color:var(--muted);font-size:.9rem;margin-top:.25rem}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:1.25rem; margin-bottom:1.1rem; box-shadow:0 1px 2px rgba(0,0,0,.04);
+  }
+  .card h2{font-size:1.05rem;margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+
+  label{display:block;font-weight:600;font-size:.9rem;margin-bottom:.35rem}
+  input,select,textarea{
+    width:100%;padding:.7rem .8rem;border:1.5px solid var(--line);border-radius:9px;
+    font-size:1rem;font-family:inherit;background:#fff;color:var(--ink);
+  }
+  input,select{min-height:46px}
+  textarea{font-size:.85rem;resize:vertical;line-height:1.4}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(47,109,82,.12)}
+  .field{margin-bottom:.9rem}
+  .row{display:flex;gap:.7rem}
+  .row .field{flex:1}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+    border:none;border-radius:9px;padding:.7rem 1rem;font-size:.95rem;font-weight:600;
+    cursor:pointer;min-height:46px;font-family:inherit;text-decoration:none;
+    transition:background .15s,opacity .15s;
+  }
+  .btn-primary{background:var(--green);color:#fff}
+  .btn-primary:active{background:var(--green-dark)}
+  .btn-outline{background:#fff;color:var(--green-dark);border:1.5px solid var(--green)}
+  .btn-outline:active{background:var(--soft)}
+  .btn-ghost{background:var(--soft);color:var(--ink)}
+  .btn-danger{background:#fff;color:var(--danger);border:1.5px solid var(--danger)}
+  .btn-danger:active{background:#fbeae8}
+  .btn-sm{padding:.4rem .65rem;min-height:36px;font-size:.85rem}
+  .btn-block{width:100%}
+  .btns{display:flex;flex-wrap:wrap;gap:.6rem}
+  .btns .btn{flex:1;min-width:130px}
+
+  .list-item{
+    display:flex;align-items:center;gap:.6rem;padding:.7rem .8rem;
+    background:var(--soft);border-radius:9px;margin-bottom:.55rem;
+  }
+  .list-item .info{flex:1;min-width:0}
+  .list-item .name{font-weight:600}
+  .list-item .sub{font-size:.82rem;color:var(--muted);word-break:break-word}
+  .empty{text-align:center;color:var(--muted);padding:1.2rem .5rem;font-size:.9rem}
+
+  .add-inline{margin-top:.8rem;border-top:1px dashed var(--line);padding-top:.9rem}
+
+  .meeting{
+    border:1px solid var(--line);border-left:5px solid var(--green);
+    border-radius:10px;padding:.8rem .9rem;margin-bottom:.6rem;background:#fff;
+  }
+  .meeting .m-date{font-weight:700;color:var(--green-dark)}
+  .meeting .m-row{font-size:.9rem;color:var(--ink);margin-top:.15rem}
+  .meeting .m-row span{color:var(--muted)}
+  .meeting .m-actions{margin-top:.6rem;display:flex;gap:.5rem;flex-wrap:wrap}
+
+  #planPreview{margin-top:.5rem}
+  #planPreview img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block}
+  .hint{font-size:.82rem;color:var(--muted);margin:.7rem 0;text-align:center}
+  .note{font-size:.8rem;color:var(--muted);background:var(--soft);border-radius:8px;padding:.6rem .7rem;margin-top:.8rem}
+
+  #toast{
+    position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:.7rem 1rem;border-radius:10px;font-size:.9rem;
+    box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;z-index:50;max-width:90%;
+    transition:opacity .2s,transform .2s;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+  .toast-undo{background:none;border:none;color:#9fe0c2;font-weight:700;cursor:pointer;margin-left:.6rem;font-size:.9rem}
+
+  #printArea{display:none}
+  @media print{
+    body *{visibility:hidden}
+    #printArea,#printArea *{visibility:visible}
+    #printArea{display:block;position:absolute;left:0;top:0;width:100%;padding:1.5rem}
+    #printArea h1{text-align:center;font-size:1.5rem;margin-bottom:.2rem;color:#000}
+    #printArea .p-range{text-align:center;color:#444;margin-bottom:1.2rem}
+    #printArea .p-item{border:1px solid #bbb;border-left:4px solid #2f6d52;border-radius:6px;padding:.5rem .7rem;margin-bottom:.5rem;page-break-inside:avoid}
+    #printArea .p-date{font-weight:700;margin-bottom:.2rem;color:#000}
+    #printArea .p-row{font-size:.95rem;color:#000}
+  }
+  @media (max-width:430px){ .row{flex-direction:column;gap:0} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1 id="pageTitle">Treffpunkt für Predigtdienst – Gruppe 2</h1>
+    <div style="margin-top:.7rem;display:flex;align-items:center;justify-content:center;gap:.5rem">
+      <label for="groupSelect" style="margin:0;font-size:.95rem">Gruppe:</label>
+      <select id="groupSelect" style="width:auto;min-width:72px;min-height:40px;padding:.4rem .7rem;font-weight:600">
+        <option>1</option><option>2</option><option>3</option>
+        <option>4</option><option>5</option><option>6</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- 1) NEUES TREFFEN -->
+  <div class="card">
+    <h2>➕ Neues Treffen</h2>
+    <div class="row">
+      <div class="field"><label>Datum</label><input type="date" id="mDate"></div>
+      <div class="field"><label>Uhrzeit</label><input type="time" id="mTime" value="10:00"></div>
+    </div>
+    <div class="field">
+      <label>Wo</label>
+      <select id="mType">
+        <option value="Beim Gastgeber" selected>Beim Gastgeber</option>
+        <option value="Königreich Saal">Königreich Saal</option>
+        <option value="Im Predigtgebiet">Im Predigtgebiet</option>
+        <option value="Noch offen">Noch offen</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Gastgeber</label>
+      <select id="mHost"><option value="">– kein Gastgeber –</option></select>
+    </div>
+    <div class="field"><label>Adresse</label><input type="text" id="mAddress" placeholder="Strasse, Ort"></div>
+    <div class="field">
+      <label>Treffpunktleiter</label>
+      <select id="mLeader"><option value="">– Leiter wählen –</option></select>
+    </div>
+    <button class="btn btn-primary btn-block" id="saveBtn">Treffen speichern</button>
+  </div>
+
+  <!-- 2) GESPEICHERTE TREFFEN -->
+  <div class="card">
+    <h2>📋 Gespeicherte Treffen</h2>
+    <div id="meetingList"></div>
+  </div>
+
+  <!-- 3) PROGRAMM TEILEN -->
+  <div class="card">
+    <h2>📤 Programm teilen</h2>
+    <div id="planPreview"></div>
+    <p class="hint">📲 <b>Am Handy:</b> Bild oben lange gedrückt halten → „Bild sichern", dann in WhatsApp als Foto senden.</p>
+    <div class="btns">
+      <button class="btn btn-primary" id="pdfShareBtn">📄 PDF senden</button>
+      <button class="btn btn-outline" id="pdfSaveBtn">💾 PDF speichern</button>
+      <a class="btn btn-outline" id="imgDownload" download="Treffpunkte-Gruppe2.png">🖼️ Bild speichern</a>
+      <button class="btn btn-ghost"   id="copyBtn">📋 Text kopieren</button>
+    </div>
+    <div class="field" style="margin-top:1rem">
+      <label>Programm als Text (zum Kopieren)</label>
+      <textarea id="planText" rows="6" readonly></textarea>
+    </div>
+    <div class="note">💡 „PDF senden" öffnet am Handy das Teilen-Menü (WhatsApp → als Dokument senden). Klappt das nicht, mit „PDF speichern" sichern und dann von Hand in WhatsApp anhängen.</div>
+  </div>
+
+  <!-- 4) GASTGEBER VERWALTEN -->
+  <div class="card">
+    <h2>🏠 Gastgeber</h2>
+    <div id="hostList"></div>
+    <div class="add-inline">
+      <div class="field"><label>Name</label><input type="text" id="hostName" placeholder="z.B. Fam. Müller"></div>
+      <div class="field"><label>Adresse</label><input type="text" id="hostAddr" placeholder="Strasse, Ort"></div>
+      <button class="btn btn-outline btn-block" id="addHostBtn">+ Gastgeber hinzufügen</button>
+    </div>
+  </div>
+
+  <!-- 5) LEITER VERWALTEN -->
+  <div class="card">
+    <h2>👔 Treffpunktleiter</h2>
+    <div id="leaderList"></div>
+    <div class="add-inline">
+      <div class="field"><label>Name</label><input type="text" id="leaderName" placeholder="z.B. Max Mustermann"></div>
+      <button class="btn btn-outline btn-block" id="addLeaderBtn">+ Leiter hinzufügen</button>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+"use strict";
+
+/* ===== DATEN (lokal im Browser) ===== */
+/* ===== TITEL / GRUPPE (1–6, wählbar) ===== */
+let group = load("tp_group", "2");
+function getTitle(){ return "Treffpunkt für Predigtdienst – Gruppe " + group; }
+function fileBase(){ return "Treffpunkt-Gruppe" + group; }
+
+let hosts    = load("tp_hosts",   [
+  { name:"Fam. Blakaj",    address:"Zürcherstrasse 108, Neuenhof" },
+  { name:"Fam. Judh",      address:"Obere Dorfstrasse 97, Rudolfstetten" },
+  { name:"Fam. Ciccarese", address:"Landstrasse 39, Würenlos" }
+]);
+let leaders  = load("tp_leaders", [
+  { name:"Enver Blakaj" }, { name:"Dario D'Andrea" },
+  { name:"Michael Judh" }, { name:"Antonio Ciccarese" }
+]);
+let meetings = load("tp_meetings", []);
+
+function load(key, fb){ try{ return JSON.parse(localStorage.getItem(key)) || fb; }catch(e){ return fb; } }
+function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+
+/* ===== HELFER ===== */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+function fmtLong(iso){ return new Date(iso+"T00:00").toLocaleDateString("de-CH",{weekday:"long",day:"numeric",month:"long",year:"numeric"}); }
+function fmtShort(iso){ return new Date(iso+"T00:00").toLocaleDateString("de-CH",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"}); }
+
+let toastTimer=null;
+function toast(msg, undoFn){
+  const el=$("toast"); el.innerHTML=esc(msg);
+  if(undoFn){
+    const b=document.createElement("button");
+    b.className="toast-undo"; b.textContent="Rückgängig";
+    b.onclick=()=>{ undoFn(); el.classList.remove("show"); };
+    el.appendChild(b);
+  }
+  el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),4500);
+}
+
+/* Detail-Zeilen eines Treffens (ohne Datum, das ist die Überschrift).
+   "Beim Gastgeber" wird NICHT als Ort gezeigt – nur Gastgeber + Adresse. */
+function meetingRows(m){
+  const r=[["Zeit", m.time+" Uhr"]];
+  if(m.type && m.type!=="Beim Gastgeber") r.push(["Ort", m.type]);
+  if(m.host)    r.push(["Gastgeber", m.host]);
+  if(m.address) r.push(["Adresse", m.address]);
+  r.push(["Leiter", m.leader||"–"]);
+  return r;
+}
+
+/* Alle Treffen, sortiert, plus Zeitraum-Text (keine 2-Monats-Grenze) */
+function getProgram(){
+  const list=meetings.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  let range="";
+  if(list.length){
+    const f=new Date(list[0].date+"T00:00"), l=new Date(list[list.length-1].date+"T00:00");
+    const fM=f.toLocaleDateString("de-CH",{month:"long",year:"numeric"});
+    const lM=l.toLocaleDateString("de-CH",{month:"long",year:"numeric"});
+    range=(fM===lM)? fM : fM+" – "+lM;
+  }
+  return { range, meetings:list };
+}
+
+/* ===== AUSWAHLLISTEN + LISTEN ===== */
+function fillSelects(){
+  $("mHost").innerHTML='<option value="">– kein Gastgeber –</option>'+
+    hosts.map(h=>`<option value="${esc(h.name)}">${esc(h.name)}</option>`).join("");
+  $("mLeader").innerHTML='<option value="">– Leiter wählen –</option>'+
+    leaders.map(l=>`<option value="${esc(l.name)}">${esc(l.name)}</option>`).join("");
+}
+function renderHosts(){
+  $("hostList").innerHTML = hosts.length===0 ? '<div class="empty">Noch keine Gastgeber</div>'
+    : hosts.map((h,i)=>`<div class="list-item"><div class="info">
+        <div class="name">${esc(h.name)}</div><div class="sub">${esc(h.address)}</div></div>
+        <button class="btn btn-danger btn-sm" onclick="delHost(${i})">Löschen</button></div>`).join("");
+}
+function renderLeaders(){
+  $("leaderList").innerHTML = leaders.length===0 ? '<div class="empty">Noch keine Leiter</div>'
+    : leaders.map((l,i)=>`<div class="list-item"><div class="info">
+        <div class="name">${esc(l.name)}</div></div>
+        <button class="btn btn-danger btn-sm" onclick="delLeader(${i})">Löschen</button></div>`).join("");
+}
+function renderMeetings(){
+  meetings.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  $("meetingList").innerHTML = meetings.length===0 ? '<div class="empty">Noch keine Treffen gespeichert</div>'
+    : meetings.map(mt=>`<div class="meeting">
+        <div class="m-date">📅 ${esc(fmtShort(mt.date))} · ${esc(mt.time)} Uhr</div>
+        ${meetingRows(mt).filter(([l])=>l!=="Zeit").map(([l,v])=>`<div class="m-row"><span>${esc(l)}:</span> ${esc(v)}</div>`).join("")}
+        <div class="m-actions">
+          <button class="btn btn-danger btn-sm" onclick="delMeeting('${mt.id}')">Löschen</button>
+        </div></div>`).join("");
+  refreshPlan();
+}
+
+/* ===== GASTGEBER / LEITER ===== */
+function addHost(){
+  const name=$("hostName").value.trim(), addr=$("hostAddr").value.trim();
+  if(!name){ toast("Bitte einen Namen eingeben."); return; }
+  hosts.push({name,address:addr}); save("tp_hosts",hosts);
+  $("hostName").value=""; $("hostAddr").value="";
+  fillSelects(); renderHosts(); toast("Gastgeber hinzugefügt.");
+}
+function delHost(i){
+  const removed=hosts[i]; hosts.splice(i,1); save("tp_hosts",hosts);
+  fillSelects(); renderHosts();
+  toast("Gastgeber gelöscht.", ()=>{ hosts.splice(i,0,removed); save("tp_hosts",hosts); fillSelects(); renderHosts(); });
+}
+function addLeader(){
+  const name=$("leaderName").value.trim();
+  if(!name){ toast("Bitte einen Namen eingeben."); return; }
+  leaders.push({name}); save("tp_leaders",leaders); $("leaderName").value="";
+  fillSelects(); renderLeaders(); toast("Leiter hinzugefügt.");
+}
+function delLeader(i){
+  const removed=leaders[i]; leaders.splice(i,1); save("tp_leaders",leaders);
+  fillSelects(); renderLeaders();
+  toast("Leiter gelöscht.", ()=>{ leaders.splice(i,0,removed); save("tp_leaders",leaders); fillSelects(); renderLeaders(); });
+}
+
+/* ===== TREFFEN ===== */
+function saveMeeting(){
+  const date=$("mDate").value, time=$("mTime").value, type=$("mType").value,
+        host=$("mHost").value, address=$("mAddress").value.trim(), leader=$("mLeader").value;
+  if(!date){ toast("Bitte ein Datum wählen."); return; }
+  if(!time){ toast("Bitte eine Uhrzeit wählen."); return; }
+  if(!leader){ toast("Bitte einen Leiter wählen."); return; }
+  meetings.push({ id:String(Date.now()), date, time, type, host, address, leader });
+  save("tp_meetings",meetings);
+  $("mAddress").value=""; $("mHost").value="";
+  renderMeetings(); toast("✅ Treffen gespeichert.");
+}
+function delMeeting(id){
+  const i=meetings.findIndex(m=>m.id===id); if(i<0) return;
+  const removed=meetings[i]; meetings.splice(i,1); save("tp_meetings",meetings);
+  renderMeetings();
+  toast("Treffen gelöscht.", ()=>{ meetings.splice(i,0,removed); save("tp_meetings",meetings); renderMeetings(); });
+}
+function onHostChange(){
+  const h=hosts.find(x=>x.name===$("mHost").value);
+  if(h) $("mAddress").value=h.address;
+}
+
+/* ===== PROGRAMM ALS TEXT ===== */
+function planAsText(){
+  const {range, meetings:list}=getProgram();
+  let t=`*${getTitle()}*`; if(range) t+=`\n${range}`; t+="\n";
+  if(!list.length){ t+="\n(Noch keine Treffen)"; return t; }
+  list.forEach(m=>{
+    t+=`\n📅 *${fmtLong(m.date)}*\n`;
+    meetingRows(m).forEach(([l,v])=> t+=`   ${l}: ${v}\n`);
+  });
+  return t;
+}
+function copyText(){
+  const ta=$("planText");
+  ta.focus(); ta.select(); ta.setSelectionRange(0,999999);
+  const done=()=>toast("Text kopiert – jetzt in WhatsApp einfügen.");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(done, ()=>{ try{document.execCommand("copy");done();}catch(e){} });
+  } else { try{document.execCommand("copy");done();}catch(e){} }
+}
+
+/* ===== PROGRAMM ALS BILD (Canvas) ===== */
+function wrapTxt(ctx,text,maxW){
+  const words=String(text).split(" "); const lines=[]; let line="";
+  for(const w of words){ const t=line?line+" "+w:w;
+    if(ctx.measureText(t).width>maxW && line){ lines.push(line); line=w; } else line=t; }
+  if(line) lines.push(line); return lines;
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath(); ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function buildCanvas(){
+  const {range, meetings:list}=getProgram();
+  const FONT='16px -apple-system,"Segoe UI",Roboto,sans-serif';
+  const scale=2, W=760, pad=28, cp=18, labelW=110, lineH=26, headH=132;
+  const meas=document.createElement("canvas").getContext("2d"); meas.font=FONT;
+  const valW=W-pad*2-cp*2-labelW;
+
+  const cards=list.map(m=>{
+    const detail=meetingRows(m).map(([l,v])=>({label:l,lines:wrapTxt(meas,v,valW)}));
+    const n=detail.reduce((s,d)=>s+d.lines.length,0);
+    return { date:m.date, detail, h: cp+30+8+n*lineH+cp };
+  });
+  const bodyH=cards.reduce((s,c)=>s+c.h+14,0);
+  const totalH=headH+(list.length?bodyH:80)+30;
+
+  const cv=document.createElement("canvas");
+  cv.width=W*scale; cv.height=totalH*scale;
+  const ctx=cv.getContext("2d"); ctx.scale(scale,scale);
+
+  ctx.fillStyle="#f4f2ea"; ctx.fillRect(0,0,W,totalH);
+  const g=ctx.createLinearGradient(0,0,W,headH);
+  g.addColorStop(0,"#2f6d52"); g.addColorStop(1,"#245741");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,headH);
+  ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.font='bold 27px -apple-system,"Segoe UI",Roboto,sans-serif';
+  const tl=wrapTxt(ctx,getTitle(),W-70); let ty=headH/2-(tl.length>1?24:14);
+  tl.forEach(l=>{ ctx.fillText(l,W/2,ty); ty+=32; });
+  if(range){ ctx.font='17px -apple-system,"Segoe UI",Roboto,sans-serif'; ctx.fillText(range,W/2,ty+8); }
+
+  if(list.length===0){
+    ctx.fillStyle="#6c776f"; ctx.font=FONT; ctx.fillText("Noch keine Treffen",W/2,headH+45);
+    return cv;
+  }
+
+  ctx.textAlign="left"; let y=headH+16;
+  cards.forEach(c=>{
+    ctx.fillStyle="#fff"; roundRect(ctx,pad,y,W-pad*2,c.h,12); ctx.fill();
+    ctx.fillStyle="#2f6d52"; roundRect(ctx,pad,y,6,c.h,3); ctx.fill();
+    let cy=y+cp+6;
+    ctx.fillStyle="#1d2b26"; ctx.textBaseline="middle";
+    ctx.font='bold 19px -apple-system,"Segoe UI",Roboto,sans-serif';
+    ctx.fillText("📅 "+fmtLong(c.date),pad+cp,cy); cy+=30+8;
+    ctx.font=FONT;
+    c.detail.forEach(d=>{ d.lines.forEach((ln,i)=>{
+      if(i===0){ ctx.fillStyle="#6c776f"; ctx.fillText(d.label+":",pad+cp,cy); }
+      ctx.fillStyle="#1d2b26"; ctx.fillText(ln,pad+cp+labelW,cy); cy+=lineH;
+    });});
+    y+=c.h+14;
+  });
+  return cv;
+}
+
+/* Vorschau als echtes Bild + Text + Download-Link aktualisieren */
+function refreshPlan(){
+  $("pageTitle").textContent = getTitle();
+  $("planText").value=planAsText();
+  const box=$("planPreview"); box.innerHTML="";
+  try{
+    const url=buildCanvas().toDataURL("image/png");
+    const img=new Image(); img.alt="Programm"; img.src=url; box.appendChild(img);
+    const dl=$("imgDownload"); if(dl){ dl.href=url; dl.download=fileBase()+".png"; }
+  }catch(e){ box.innerHTML='<div class="empty">Vorschau nicht verfügbar</div>'; }
+}
+
+/* Gruppe wechseln */
+function changeGroup(){
+  group = $("groupSelect").value;
+  save("tp_group", group);
+  refreshPlan();
+}
+
+/* ===== PROGRAMM ALS ECHTE PDF (das Bild wird eingebettet) =====
+   Baut eine gültige PDF-Datei komplett selbst – ohne Zusatzbibliothek,
+   funktioniert also auch offline. */
+function buildPdfBlob(){
+  const canvas = buildCanvas();
+  const iw = canvas.width, ih = canvas.height;
+  const jpgData = canvas.toDataURL("image/jpeg", 0.92).split(",")[1];
+  const bin = atob(jpgData);
+  const jpg = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) jpg[i]=bin.charCodeAt(i);
+
+  // Seitenbreite A4 (Punkte), Höhe nach Bildverhältnis
+  const pageW = 595.28, pageH = pageW*ih/iw;
+
+  const enc = s => { const a=new Uint8Array(s.length); for(let i=0;i<s.length;i++) a[i]=s.charCodeAt(i)&0xff; return a; };
+  const parts=[]; let len=0; const off={};
+  const push  = u8 => { parts.push(u8); len+=u8.length; };
+  const pushs = s  => push(enc(s));
+
+  pushs("%PDF-1.3\n");
+  off[1]=len; pushs("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  off[2]=len; pushs("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+  off[3]=len; pushs("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pageW.toFixed(2)+" "+pageH.toFixed(2)+"] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n");
+  off[4]=len; pushs("4 0 obj\n<< /Type /XObject /Subtype /Image /Width "+iw+" /Height "+ih+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpg.length+" >>\nstream\n");
+  push(jpg); pushs("\nendstream\nendobj\n");
+  const content = "q "+pageW.toFixed(2)+" 0 0 "+pageH.toFixed(2)+" 0 0 cm /Im0 Do Q\n";
+  off[5]=len; pushs("5 0 obj\n<< /Length "+content.length+" >>\nstream\n"+content+"endstream\nendobj\n");
+
+  const xrefStart=len;
+  let xref="xref\n0 6\n0000000000 65535 f \n";
+  for(let i=1;i<=5;i++) xref += String(off[i]).padStart(10,"0")+" 00000 n \n";
+  pushs(xref);
+  pushs("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xrefStart+"\n%%EOF");
+
+  const out=new Uint8Array(len); let p=0;
+  parts.forEach(u8=>{ out.set(u8,p); p+=u8.length; });
+  return new Blob([out], {type:"application/pdf"});
+}
+
+/* PDF senden: am Handy Teilen-Menü (WhatsApp als Dokument), sonst herunterladen */
+function sharePdf(){
+  if(meetings.length===0){ toast("Noch keine Treffen vorhanden."); return; }
+  let blob; try{ blob=buildPdfBlob(); }catch(e){ toast("PDF konnte nicht erstellt werden."); return; }
+  const file=new File([blob],fileBase()+".pdf",{type:"application/pdf"});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file], title:getTitle()}).catch(()=>{});
+  } else {
+    downloadBlob(blob, fileBase()+".pdf");
+    toast("PDF gespeichert – jetzt in WhatsApp als Dokument anhängen.");
+  }
+}
+/* PDF nur speichern */
+function savePdf(){
+  if(meetings.length===0){ toast("Noch keine Treffen vorhanden."); return; }
+  try{ downloadBlob(buildPdfBlob(), fileBase()+".pdf"); }
+  catch(e){ toast("PDF konnte nicht erstellt werden."); }
+}
+function downloadBlob(blob, name){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 10000);
+}
+
+/* ===== START ===== */
+function init(){
+  const iso=new Date().toISOString().split("T")[0];
+  $("mDate").value=iso; $("mDate").min=iso;
+
+  $("groupSelect").value=group;
+  $("groupSelect").onchange=changeGroup;
+
+  $("saveBtn").onclick=saveMeeting;
+  $("addHostBtn").onclick=addHost;
+  $("addLeaderBtn").onclick=addLeader;
+  $("mHost").onchange=onHostChange;
+  $("copyBtn").onclick=copyText;
+  $("pdfShareBtn").onclick=sharePdf;
+  $("pdfSaveBtn").onclick=savePdf;
+
+  fillSelects(); renderHosts(); renderLeaders(); renderMeetings();
+}
+init();
+</script>
+</body>
+</html>
